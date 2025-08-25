@@ -1,14 +1,8 @@
-from ..gamut import Fit
-from typing import Any, TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from ..color import Color
+from .fit_raytrace import RayTrace
 
 
-class OkLChRayTrace(Fit):
+class OkLChRayTrace(RayTrace):
+    """OkLCh ray tracing gamut mapping class."""
 
     NAME = 'oklch-raytrace'
     SPACE = "oklch"
-
-    def fit(self, color: 'Color', space: str, **kwargs: Any) -> None:
-        pass
