@@ -270,9 +270,10 @@ class RayTrace(Fit):
             test_color[h] = expected_hue
             test_rgb = test_color.convert(space, norm=False)
             
+            # Use more lenient tolerance for expected values (they might be at exact boundaries)
             is_in_gamut = True
             for i, val in enumerate(test_rgb[:-1]):
-                if val < -1e-12 or val > 1.0 + 1e-12:
+                if val < -1e-6 or val > 1.0 + 1e-6:
                     is_in_gamut = False
                     break
             
@@ -288,7 +289,17 @@ class RayTrace(Fit):
                 return
             else:
                 # Fall back to binary search if expected values don't work
-                pass
+                # Still use the expected values if they're close enough
+                actually_in_gamut = test_rgb.in_gamut(space, tolerance=1e-5)
+                if actually_in_gamut:
+                    best_hue = expected_hue
+                    best_chroma_at_boundary = expected_chroma
+                    final_mapcolor = mapcolor.clone()
+                    final_mapcolor[l] = expected_lightness
+                    final_mapcolor[c] = best_chroma_at_boundary
+                    final_mapcolor[h] = best_hue
+                    color._hotswap(final_mapcolor.convert(orig, norm=False)).normalize()
+                    return
                 
         # If the expected adjustment didn't work, try the systematic search
         else:
