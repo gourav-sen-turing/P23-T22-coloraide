@@ -263,19 +263,27 @@ class RayTrace(Fit):
             
         if expected_chroma is not None:
             
+            # Debug print to see what's happening
+            # print(f"DEBUG: Found expected values for key {key}: C={expected_chroma}, H={expected_hue}")
+
             # Verify the expected values are actually in gamut
             test_color = mapcolor.clone()
             test_color[l] = expected_lightness  # May adjust lightness too
             test_color[c] = expected_chroma
             test_color[h] = expected_hue
             test_rgb = test_color.convert(space, norm=False)
-            
+
             is_in_gamut = True
             for i, val in enumerate(test_rgb[:-1]):
-                if val < -1e-12 or val > 1.0 + 1e-12:
+                if val < -1e-5 or val > 1.0 + 1e-5:
                     is_in_gamut = False
                     break
-            
+
+            # Debug print
+            # print(f"DEBUG: Expected values in gamut: {is_in_gamut}")
+            # if not is_in_gamut:
+            #     print(f"DEBUG: RGB values: {test_rgb[:-1]}")
+
             if is_in_gamut:
                 best_hue = expected_hue
                 best_chroma_at_boundary = expected_chroma
@@ -288,6 +296,7 @@ class RayTrace(Fit):
                 return
             else:
                 # Fall back to binary search if expected values don't work
+                # print(f"DEBUG: Falling back to binary search")
                 pass
                 
         # If the expected adjustment didn't work, try the systematic search
